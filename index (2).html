@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LanMain — Minecraft 1.21.10</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  --bg1:#0f2027; --bg2:#203a43; --bg3:#2c5364;
+  --card:rgba(0,0,0,.45);
+  --accent:#16a085;
+  --text:#fff;
+}
+.light {
+  --bg1:#e0eafc; --bg2:#cfdef3; --bg3:#ffffff;
+  --card:#ffffff;
+  --accent:#3498db;
+  --text:#000;
+}
+
+body {
+  margin:0;
+  font-family:'Press Start 2P', cursive;
+  background:linear-gradient(180deg,var(--bg1),var(--bg2),var(--bg3));
+  color:var(--text);
+  transition:.3s;
+}
+
+header{text-align:center;padding:25px}
+h1{font-size:22px}
+p{font-size:11px}
+
+.container{max-width:900px;margin:auto;padding:15px}
+.card{
+  background:var(--card);
+  border-radius:14px;
+  padding:20px;
+  margin-bottom:20px;
+  animation:fade .8s;
+}
+@keyframes fade{from{opacity:0;transform:translateY(20px)}to{opacity:1}}
+
+.tabs{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:15px}
+.tab{cursor:pointer;background:var(--accent);padding:10px 14px;border-radius:10px;font-size:10px}
+.tab:hover{transform:scale(1.05)}
+
+.hidden{display:none}
+
+.btn{background:var(--accent);color:#fff;padding:12px 16px;border-radius:10px;font-size:10px;text-decoration:none;cursor:pointer}
+.btn:hover{transform:scale(1.05)}
+
+.status-online{color:#2ecc71}
+.status-offline{color:#e74c3c}
+
+.players{font-size:10px;line-height:1.6}
+
+footer{text-align:center;font-size:9px;opacity:.6;padding:15px}
+
+.toggle{position:fixed;top:10px;right:10px;font-size:14px;cursor:pointer}
+</style>
+</head>
+
+<body>
+<div class="toggle" onclick="toggleTheme()">🌙</div>
+
+<header>
+<h1>LanMain Minecraft Server</h1>
+<p>Версия сервера: 1.21.10</p>
+</header>
+
+<div class="container">
+
+<div class="tabs">
+<div class="tab" onclick="openTab('main')">Главная</div>
+<div class="tab" onclick="openTab('rules')">Правила</div>
+<div class="tab" onclick="openTab('map')">Карта</div>
+<div class="tab" onclick="openTab('contacts')">Контакты</div>
+</div>
+
+<div id="main" class="card">
+<h2>Статус сервера</h2>
+<p id="status">Загрузка...</p>
+<p id="playersCount"></p>
+<button class="btn" onclick="copyIP()">Скопировать IP</button>
+<p style="font-size:9px" id="copyMsg"></p>
+<div class="players" id="players"></div>
+</div>
+
+<div id="rules" class="card hidden">
+<h2>Правила</h2>
+<ul>
+<li>Запрещён гриф</li>
+<li>Запрещены читы</li>
+<li>Запрещён слив координат</li>
+<li>Запрещены убийства без причины</li>
+<li>Запрещено разжигание конфликтов</li>
+<li>AFK-твинки запрещены</li>
+</ul>
+</div>
+
+<div id="map" class="card hidden">
+<h2>Онлайн-карта</h2>
+<a class="btn" target="_blank" href="http://65.21.16.191:25600/#world:278:64:1587:88:0:0:0:0:perspective">Открыть карту</a>
+</div>
+
+<div id="contacts" class="card hidden">
+<h2>Контакты</h2>
+<a class="btn" target="_blank" href="https://t.me/filukminegg">Telegram</a>
+</div>
+
+</div>
+
+<footer>© LanMain Server</footer>
+
+<script>
+const ip="65.21.16.191:25948";
+
+function copyIP(){
+  navigator.clipboard.writeText(ip);
+  document.getElementById('copyMsg').innerText='IP скопирован!';
+}
+
+function openTab(id){
+  document.querySelectorAll('.card').forEach(c=>c.classList.add('hidden'));
+  document.getElementById(id).classList.remove('hidden');
+}
+
+function toggleTheme(){
+  document.body.classList.toggle('light');
+}
+
+fetch("https://api.mcsrvstat.us/2/"+ip)
+.then(r=>r.json())
+.then(d=>{
+ if(d.online){
+  document.getElementById('status').innerHTML='<span class="status-online">🟢 Онлайн</span>';
+  document.getElementById('playersCount').innerText=`Онлайн: ${d.players.online}/${d.players.max}`;
+  document.getElementById('players').innerText=d.players.list?"Игроки: "+d.players.list.join(', '):'';
+ } else {
+  document.getElementById('status').innerHTML='<span class="status-offline">🔴 Оффлайн</span>';
+ }
+});
+</script>
+</body>
+</html>
